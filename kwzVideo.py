@@ -76,13 +76,19 @@ else:
       # fill image with paper color
       image.fill(PALETTE[colors[0]])
       layers = parser.decode_frame(frame_index)
-      # merge layers into image using numpy magic (aka -- masks)
-      image[layers[2] == 1] = PALETTE[colors[5]]
-      image[layers[2] == 2] = PALETTE[colors[6]]
-      image[layers[1] == 1] = PALETTE[colors[3]]
-      image[layers[1] == 2] = PALETTE[colors[4]]
-      image[layers[0] == 1] = PALETTE[colors[1]]
-      image[layers[0] == 2] = PALETTE[colors[2]]
+
+      # kwzのフレームごとのレイヤー深度を読み、奥→手前の順で重ねる（3Dレイヤー対応）
+      # frame_meta[4:7] = レイヤーA/B/Cの深度。値が大きいほど手前（上）。
+      layer_depths = parser.frame_meta[frame_index][4:7]
+      # 深度の昇順 = 奥から手前。後に描いたものが上書きされるので手前が最後になる。
+      draw_order = np.argsort(layer_depths)
+
+      for li in draw_order:
+        c1 = colors[1 + li * 2]
+        c2 = colors[2 + li * 2]
+        image[layers[li] == 1] = PALETTE[c1]
+        image[layers[li] == 2] = PALETTE[c2]
+
       # convert image to bytes
       process.stdin.write(image.tobytes())
 
