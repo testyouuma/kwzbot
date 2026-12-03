@@ -78,10 +78,10 @@ else:
       layers = parser.decode_frame(frame_index)
 
       # kwzのフレームごとのレイヤー深度を読み、奥→手前の順で重ねる（3Dレイヤー対応）
-      # frame_meta[4:7] = レイヤーA/B/Cの深度。値が大きいほど手前（上）。
+      # frame_meta[4:7] = レイヤーA/B/Cの深度。値が小さいほど手前（上）。
       layer_depths = parser.frame_meta[frame_index][4:7]
-      # 深度の昇順 = 奥から手前。後に描いたものが上書きされるので手前が最後になる。
-      draw_order = np.argsort(layer_depths)
+      # 深度の降順 = 奥(深度大)から手前(深度小)へ。後に描いたものが上書きされ、深度が小さいレイヤーが最前面になる。
+      draw_order = np.argsort(layer_depths)[::-1]
 
       for li in draw_order:
         c1 = colors[1 + li * 2]
